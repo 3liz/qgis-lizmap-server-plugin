@@ -15,6 +15,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 from qgis.gui import QgsExternalResourceWidget
+from qgis.PyQt.QtGui import QColor
 
 from lizmap_server.tooltip import InvalidWidgetConfig, Tooltip
 
@@ -290,3 +291,30 @@ def test_tooltip_containers(bootstrap_5):
         assert 'data-bs-toggle="tab"' in html
     else:
         assert 'data-bs-toggle="tab"' not in html
+
+
+def test_tooltip_containers_background_color():
+    """Containers tabs must have a background color"""
+    layer = _layer()
+    fields = layer.fields()
+    relation_manager = QgsProject.instance().relationManager()
+    root = QgsAttributeEditorContainer("root", None)
+    tab = QgsAttributeEditorContainer("Tab 1", root)
+    # set blue color for the first tab
+    tab.setBackgroundColor(QColor("#a6c7e0"))
+    # add one field to first tab
+    tab.addChildElement(QgsAttributeEditorField("name", fields.indexOf("name"), tab))
+    root.addChildElement(tab)
+    tab2 = QgsAttributeEditorContainer("Tab 2", root)
+    # set green color for the second tab
+    tab2.setBackgroundColor(QColor("#81d868"))
+    # add one field to tab 2
+    tab2.addChildElement(QgsAttributeEditorField("day", fields.indexOf("day"), tab2))
+    root.addChildElement(tab2)
+
+    html = Tooltip.create_popup_node_item_from_form(layer, root, 0, [], "", relation_manager, True)
+
+    assert '<li class="nav-item" style="background-color:#a6c7e0;">' in html
+    assert '<li class="nav-item" style="background-color:#81d868;">' in html
+    assert '<div id="popup_dd_[% $id %]_Tab_1" class="tab-pane active" style="background-color:#a6c7e0;">' in html
+    assert '<div id="popup_dd_[% $id %]_Tab_2" class="tab-pane " style="background-color:#81d868;">' in html
