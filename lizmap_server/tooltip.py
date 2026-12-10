@@ -172,6 +172,14 @@ class Tooltip:
                 )
 
             lvl = level
+
+            bg = node.backgroundColor()
+            backgroundColor = (
+                f'style="background-color:{bg.name()};"'
+                if bg.isValid()
+                else ""
+            )
+
             # create div container
             if lvl == 1:
                 active = ""
@@ -181,8 +189,8 @@ class Tooltip:
                 a += (
                     "\n"
                     + SPACES
-                    + '<div id="popup_dd_[% $id %]_{}" class="tab-pane {}">'.format(
-                        regex.sub("_", node.name()), active
+                    + '<div id="popup_dd_[% $id %]_{}" class="tab-pane {}" {}>'.format(
+                        regex.sub("_", node.name()), active, backgroundColor
                     )
                 )
 
@@ -194,7 +202,7 @@ class Tooltip:
                 id_tab = regex.sub("_", node.name())
                 if bootstrap_5:
                     h += (
-                        f'<li class="nav-item">'
+                        f'<li class="nav-item" {backgroundColor}>'
                         f'<a class="nav-link {active}" data-bs-toggle="tab" data-toggle="tab" '
                         f'href="#popup_dd_[% $id %]_{id_tab}" role="tab">'
                         f"{node.name()}"
